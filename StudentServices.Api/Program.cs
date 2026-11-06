@@ -9,8 +9,8 @@ builder.Services.AddProblemDetails();
 builder.Services.AddDbContext<StudentDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("StudentDatabase")
         ?? throw new InvalidOperationException("Connection string 'StudentDatabase' is required.")));
-builder.Services.AddScoped<StudentsService>();
-builder.Services.AddScoped<CoursesService>();
+builder.Services.AddScoped<IStudentsService, StudentsService>();
+builder.Services.AddScoped<ICoursesService, CoursesService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
@@ -26,3 +26,5 @@ app.UseCors("Frontend");
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

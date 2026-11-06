@@ -4,7 +4,7 @@ using StudentServices.Api.Models;
 
 namespace StudentServices.Api.Services;
 
-public sealed class CoursesService(StudentDbContext dbContext)
+public sealed class CoursesService(StudentDbContext dbContext) : ICoursesService
 {
     public Task<Course[]> GetAllAsync(CancellationToken cancellationToken = default)
     {

@@ -1,0 +1,57 @@
+using System.Net;
+using System.Net.Http.Json;
+using StudentServices.Api.Models;
+
+namespace StudentServices.Api.IntegrationTests;
+
+[TestClass]
+[TestCategory("Integration")]
+public sealed class CoursesIntegrationTests : IntegrationTestBase
+{
+    [TestMethod]
+    public async Task GetAll_ReturnsDatabaseCoursesInNameOrder()
+    {
+        var second = await SeedCourseAsync("Zoology");
+        var first = await SeedCourseAsync("Algorithms");
+
+        var response = await Client.GetAsync("/api/v1/courses");
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        var courses = await response.Content.ReadFromJsonAsync<Course[]>();
+        Assert.IsNotNull(courses);
+        var seeded = courses.Where(course => course.Name.StartsWith(Database.DataPrefix)).ToArray();
+        CollectionAssert.AreEqual(new[] { first.Id, second.Id }, seeded.Select(course => course.Id).ToArray());
+        Assert.AreNotEqual(Guid.Empty, first.Id);
+        Assert.AreNotEqual(first.Id, second.Id);
+    }
+
+    [TestMethod]
+    public async Task GetById_ReturnsCourseFromDatabase()
+    {
+        var course = await SeedCourseAsync();
+
+        var response = await Client.GetAsync($"/api/v1/courses/{course.Id}");
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        var returned = await response.Content.ReadFromJsonAsync<Course>();
+        Assert.IsNotNull(returned);
+        Assert.AreEqual(course.Id, returned.Id);
+        Assert.AreEqual(course.Name, returned.Name);
+    }
+
+    [TestMethod]
+    public async Task GetById_WhenMissing_ReturnsNotFound()
+    {
+        var response = await Client.GetAsync($"/api/v1/courses/{Guid.NewGuid()}");
+
+        Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Post_ReturnsMethodNotAllowed_BecauseCoursesAreReadOnly()
+    {
+        var response = await Client.PostAsJsonAsync("/api/v1/courses", new { name = Database.DataPrefix });
+
+        Assert.AreEqual(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+    }
+}

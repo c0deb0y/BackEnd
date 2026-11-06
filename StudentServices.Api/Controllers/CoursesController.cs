@@ -6,7 +6,7 @@ namespace StudentServices.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/courses")]
-public sealed class CoursesController(CoursesService coursesService) : ControllerBase
+public sealed class CoursesController(ICoursesService coursesService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<Course[]>> GetAll(CancellationToken cancellationToken)
