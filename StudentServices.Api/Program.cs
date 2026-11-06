@@ -1,10 +1,16 @@
+using Microsoft.EntityFrameworkCore;
+using StudentServices.Api.Data;
 using StudentServices.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
-builder.Services.AddSingleton<StudentStore>();
+builder.Services.AddDbContext<StudentDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("StudentDatabase")
+        ?? throw new InvalidOperationException("Connection string 'StudentDatabase' is required.")));
+builder.Services.AddScoped<StudentsService>();
+builder.Services.AddScoped<CoursesService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>

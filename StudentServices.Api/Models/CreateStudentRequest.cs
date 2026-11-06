@@ -15,4 +15,7 @@ public sealed class CreateStudentRequest
 
     [Required]
     public DateOnly? DateOfBirth { get; init; }
+
+    [Required]
+    public Guid[] CourseIds { get; init; } = [];
 }
