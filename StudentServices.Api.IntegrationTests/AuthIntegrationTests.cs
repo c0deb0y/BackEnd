@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using StudentServices.Api.Models;
 
@@ -57,19 +58,36 @@ public sealed class AuthIntegrationTests : IntegrationTestBase
     [TestMethod]
     [DataRow(Roles.Admin)]
     [DataRow(Roles.User)]
-    public async Task Controllers_AllowAdminAndUserRoles(string role)
+    public async Task GetActions_AllowAdminAndUserRoles(string role)
     {
         if (role == Roles.User) await SignInAsync(role);
         var course = await SeedCourseAsync();
-        foreach (var path in new[] { "/api/v1/students", "/api/v1/courses", $"/api/v1/courses/{course.Id}" })
+        var student = await SeedStudentAsync();
+        foreach (var path in new[] { "/api/v1/students", $"/api/v1/students/{student.Id}",
+            "/api/v1/courses", $"/api/v1/courses/{course.Id}" })
             Assert.AreEqual(HttpStatusCode.OK, (await Client.GetAsync(path)).StatusCode);
+    }
+
+    [TestMethod]
+    [DataRow(Roles.Admin)]
+    [DataRow(Roles.User)]
+    public async Task WriteActions_RequireAdminRole(string role)
+    {
+        if (role == Roles.User) await SignInAsync(role);
+        var course = await SeedCourseAsync();
+        var student = await SeedStudentAsync();
+        var isAdmin = role == Roles.Admin;
 
         using var created = await Client.PostAsJsonAsync("/api/v1/students", CreateRequest());
-        Assert.AreEqual(HttpStatusCode.Created, created.StatusCode);
-        var student = (await created.Content.ReadFromJsonAsync<Student>())!;
-        Assert.AreEqual(HttpStatusCode.OK, (await Client.GetAsync($"/api/v1/students/{student.Id}")).StatusCode);
-        Assert.AreEqual(HttpStatusCode.OK,
-            (await Client.PostAsync($"/api/v1/students/{student.Id}/courses/{course.Id}", null)).StatusCode);
+        Assert.AreEqual(isAdmin ? HttpStatusCode.Created : HttpStatusCode.Forbidden, created.StatusCode);
+        using var subscribed = await Client.PostAsync($"/api/v1/students/{student.Id}/courses/{course.Id}", null);
+        Assert.AreEqual(isAdmin ? HttpStatusCode.OK : HttpStatusCode.Forbidden, subscribed.StatusCode);
+
+        await using var db = Database.CreateContext();
+        Assert.AreEqual(isAdmin ? 2 : 1,
+            await db.Students.CountAsync(student => student.FirstName == Database.DataPrefix));
+        var saved = await db.Students.Include(student => student.Courses).SingleAsync(saved => saved.Id == student.Id);
+        Assert.HasCount(isAdmin ? 1 : 0, saved.Courses);
     }
 
     [TestMethod]

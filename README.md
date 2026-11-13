@@ -5,8 +5,9 @@
 `POST /api/v1/auth/login` accepts `{ "username": "admin", "password": "AdminTest!2026" }`.
 Successful authentication returns `accessToken`, `expiresAt` (UTC), `username`, and `role`.
 Send `Authorization: Bearer <accessToken>` on subsequent API requests.
-Invalid credentials return 401. Every controller allows the `admin` and `user` roles; only the login action allows anonymous access.
-Both roles can read courses and students, create students, and subscribe students to courses.
+Invalid credentials return 401. Authorization is configured on individual actions; only the login action allows anonymous access.
+GET actions allow both `admin` and `user`. All other actions require `admin`, except the public login action.
+The fallback policy requires admin for any endpoint without explicit authorization metadata.
 
 Passwords are salted and hashed with ASP.NET Core Identity's `PasswordHasher<User>`.
 The Users table enforces unique usernames and a single role (`admin` or `user`) per row.

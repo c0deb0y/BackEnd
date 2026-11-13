@@ -6,16 +6,17 @@ using StudentServices.Api.Services;
 namespace StudentServices.Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = Roles.Admin + "," + Roles.User)]
 [Route("api/v1/courses")]
 public sealed class CoursesController(ICoursesService coursesService) : ControllerBase
 {
+    [Authorize(Roles = Roles.Admin + "," + Roles.User)]
     [HttpGet]
     public async Task<ActionResult<Course[]>> GetAll(CancellationToken cancellationToken)
     {
         return Ok(await coursesService.GetAllAsync(cancellationToken));
     }
 
+    [Authorize(Roles = Roles.Admin + "," + Roles.User)]
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<Course>> GetById(Guid id, CancellationToken cancellationToken)
     {

@@ -6,16 +6,17 @@ using StudentServices.Api.Services;
 namespace StudentServices.Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = Roles.Admin + "," + Roles.User)]
 [Route("api/v1/students")]
 public sealed class StudentsController(IStudentsService studentsService) : ControllerBase
 {
+    [Authorize(Roles = Roles.Admin + "," + Roles.User)]
     [HttpGet]
     public async Task<ActionResult<Student[]>> GetAll(CancellationToken cancellationToken)
     {
         return Ok(await studentsService.GetAllAsync(cancellationToken));
     }
 
+    [Authorize(Roles = Roles.Admin + "," + Roles.User)]
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<Student>> GetById(Guid id, CancellationToken cancellationToken)
     {
@@ -28,6 +29,7 @@ public sealed class StudentsController(IStudentsService studentsService) : Contr
         return Ok(student);
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     public async Task<ActionResult<Student>> Create(CreateStudentRequest request, CancellationToken cancellationToken)
     {
@@ -40,6 +42,7 @@ public sealed class StudentsController(IStudentsService studentsService) : Contr
         return CreatedAtAction(nameof(GetById), new { id = student.Id }, student);
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost("{id:guid}/courses/{courseId:guid}")]
     public async Task<ActionResult<Student>> Subscribe(Guid id, Guid courseId, CancellationToken cancellationToken)
     {
