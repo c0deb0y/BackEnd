@@ -6,7 +6,7 @@ using StudentServices.Api.Services;
 namespace StudentServices.Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = Roles.Admin)]
+[Authorize(Roles = Roles.Admin + "," + Roles.User)]
 [Route("api/v1/courses")]
 public sealed class CoursesController(ICoursesService coursesService) : ControllerBase
 {

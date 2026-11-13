@@ -9,7 +9,7 @@ using StudentServices.Api.Services;
 namespace StudentServices.Api.Controllers;
 
 [ApiController]
-[Authorize(Roles = Roles.Admin)]
+[Authorize(Roles = Roles.Admin + "," + Roles.User)]
 [Route("api/v1/auth")]
 public sealed class AuthController(StudentDbContext db, IPasswordHasher<User> hasher, TokenService tokens) : ControllerBase
 {

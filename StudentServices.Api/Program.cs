@@ -38,7 +38,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         };
     });
 builder.Services.AddAuthorization(options => options.FallbackPolicy = new AuthorizationPolicyBuilder()
-    .RequireAuthenticatedUser().RequireRole(Roles.Admin).Build());
+    .RequireAuthenticatedUser().RequireRole(Roles.Admin, Roles.User).Build());
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddControllers();

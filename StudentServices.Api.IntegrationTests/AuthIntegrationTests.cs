@@ -45,18 +45,31 @@ public sealed class AuthIntegrationTests : IntegrationTestBase
     }
 
     [TestMethod]
-    public async Task Controllers_RequireAdminRole()
+    public async Task Controllers_RequireAuthentication()
     {
+        Client.DefaultRequestHeaders.Authorization = null;
         foreach (var path in new[] { "/api/v1/students", "/api/v1/courses" })
-        {
-            Client.DefaultRequestHeaders.Authorization = null;
             Assert.AreEqual(HttpStatusCode.Unauthorized, (await Client.GetAsync(path)).StatusCode);
-        }
-        await SignInAsync(Roles.User);
-        foreach (var path in new[] { "/api/v1/students", "/api/v1/courses" })
-            Assert.AreEqual(HttpStatusCode.Forbidden, (await Client.GetAsync(path)).StatusCode);
-        Assert.AreEqual(HttpStatusCode.Forbidden,
+        Assert.AreEqual(HttpStatusCode.Unauthorized,
             (await Client.PostAsJsonAsync("/api/v1/students", CreateRequest())).StatusCode);
+    }
+
+    [TestMethod]
+    [DataRow(Roles.Admin)]
+    [DataRow(Roles.User)]
+    public async Task Controllers_AllowAdminAndUserRoles(string role)
+    {
+        if (role == Roles.User) await SignInAsync(role);
+        var course = await SeedCourseAsync();
+        foreach (var path in new[] { "/api/v1/students", "/api/v1/courses", $"/api/v1/courses/{course.Id}" })
+            Assert.AreEqual(HttpStatusCode.OK, (await Client.GetAsync(path)).StatusCode);
+
+        using var created = await Client.PostAsJsonAsync("/api/v1/students", CreateRequest());
+        Assert.AreEqual(HttpStatusCode.Created, created.StatusCode);
+        var student = (await created.Content.ReadFromJsonAsync<Student>())!;
+        Assert.AreEqual(HttpStatusCode.OK, (await Client.GetAsync($"/api/v1/students/{student.Id}")).StatusCode);
+        Assert.AreEqual(HttpStatusCode.OK,
+            (await Client.PostAsync($"/api/v1/students/{student.Id}/courses/{course.Id}", null)).StatusCode);
     }
 
     [TestMethod]
