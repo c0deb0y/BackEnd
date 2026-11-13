@@ -52,6 +52,8 @@ internal sealed class TestDatabase : IAsyncDisposable
         // Check through a new connection that this test left no committed students or courses behind.
         await using var db = new StudentDbContext(new DbContextOptionsBuilder<StudentDbContext>()
             .UseNpgsql(_connectionString).Options);
+        Assert.IsFalse(await db.Users.AnyAsync(user => user.Username.StartsWith(DataPrefix)),
+            "Integration-test users must be rolled back.");
         Assert.IsFalse(await db.Students.AnyAsync(student => student.FirstName.StartsWith(DataPrefix)),
             "Integration-test students must be rolled back.");
         Assert.IsFalse(await db.Courses.AnyAsync(course => course.Name.StartsWith(DataPrefix)),

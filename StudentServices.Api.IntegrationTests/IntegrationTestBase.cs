@@ -1,6 +1,11 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using StudentServices.Api.Models;
+using StudentServices.Api.Services;
 
 namespace StudentServices.Api.IntegrationTests;
 
@@ -10,6 +15,7 @@ public abstract class IntegrationTestBase
     private TestDatabase? _database;
     protected HttpClient Client { get; private set; } = null!;
     private protected TestDatabase Database => _database!;
+    protected JwtOptions JwtSettings => _factory!.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
 
     [TestInitialize]
     public async Task InitializeAsync()
@@ -18,6 +24,7 @@ public abstract class IntegrationTestBase
         _database = _factory.Services.GetRequiredService<TestDatabase>();
         await _database.BeginAsync();
         Client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        await SignInAsync(Roles.Admin);
     }
 
     [TestCleanup]
@@ -32,6 +39,22 @@ public abstract class IntegrationTestBase
             Client?.Dispose();
             if (_factory is not null) await _factory.DisposeAsync();
         }
+    }
+
+    protected async Task<LoginResponse> SignInAsync(string role)
+    {
+        var username = $"{Database.DataPrefix}-{role}";
+        const string password = "IntegrationTest!2026";
+        await using var db = Database.CreateContext();
+        var user = new User { Username = username, Role = role };
+        user.PasswordHash = new PasswordHasher<User>().HashPassword(user, password);
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        using var response = await Client.PostAsJsonAsync("/api/v1/auth/login", new { username, password });
+        response.EnsureSuccessStatusCode();
+        var login = (await response.Content.ReadFromJsonAsync<LoginResponse>())!;
+        Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
+        return login;
     }
 
     protected async Task<Course> SeedCourseAsync(string name = "Algorithms")

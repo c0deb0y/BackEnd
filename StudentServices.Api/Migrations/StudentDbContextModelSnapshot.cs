@@ -80,6 +80,37 @@ namespace StudentServices.Api.Migrations
                     b.ToTable("Students", (string)null);
                 });
 
+            modelBuilder.Entity("StudentServices.Api.Models.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("Users", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Users_Role", "\"Role\" IN ('admin', 'user')");
+                        });
+                });
+
             modelBuilder.Entity("StudentCourses", b =>
                 {
                     b.HasOne("StudentServices.Api.Models.Course", null)

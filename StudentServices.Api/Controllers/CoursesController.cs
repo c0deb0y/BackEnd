@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentServices.Api.Models;
 using StudentServices.Api.Services;
@@ -5,6 +6,7 @@ using StudentServices.Api.Services;
 namespace StudentServices.Api.Controllers;
 
 [ApiController]
+[Authorize(Roles = Roles.Admin)]
 [Route("api/v1/courses")]
 public sealed class CoursesController(ICoursesService coursesService) : ControllerBase
 {
