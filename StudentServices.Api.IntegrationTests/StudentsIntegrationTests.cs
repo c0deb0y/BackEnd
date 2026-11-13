@@ -94,8 +94,11 @@ public sealed class StudentsIntegrationTests : IntegrationTestBase
     }
 
     [TestMethod]
-    public async Task GetAll_IncludesStudentsWithTheirSharedCourses()
+    [DataRow(Roles.Admin)]
+    [DataRow(Roles.User)]
+    public async Task GetAll_IncludesStudentsWithTheirSharedCourses(string role)
     {
+        await SignInAsync(role);
         var course = await SeedCourseAsync();
         var first = await SeedStudentAsync(course);
         var second = await SeedStudentAsync(course);
@@ -112,8 +115,34 @@ public sealed class StudentsIntegrationTests : IntegrationTestBase
     }
 
     [TestMethod]
-    public async Task GetById_WhenMissing_ReturnsNotFound()
+    [DataRow(Roles.Admin)]
+    [DataRow(Roles.User)]
+    public async Task GetById_ReturnsStudentWithCourses(string role)
     {
+        await SignInAsync(role);
+        var course = await SeedCourseAsync();
+        var student = await SeedStudentAsync(course);
+
+        using var response = await Client.GetAsync($"/api/v1/students/{student.Id}");
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        var returned = await response.Content.ReadFromJsonAsync<Student>();
+        Assert.IsNotNull(returned);
+        Assert.AreEqual(student.Id, returned.Id);
+        Assert.AreEqual(student.FirstName, returned.FirstName);
+        Assert.AreEqual(student.LastName, returned.LastName);
+        Assert.AreEqual(student.Department, returned.Department);
+        Assert.AreEqual(student.DateOfBirth, returned.DateOfBirth);
+        Assert.AreEqual(course.Id, returned.Courses.Single().Id);
+        Assert.AreEqual(course.Name, returned.Courses.Single().Name);
+    }
+
+    [TestMethod]
+    [DataRow(Roles.Admin)]
+    [DataRow(Roles.User)]
+    public async Task GetById_WhenMissing_ReturnsNotFound(string role)
+    {
+        await SignInAsync(role);
         var response = await Client.GetAsync($"/api/v1/students/{Guid.NewGuid()}");
 
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);

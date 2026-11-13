@@ -42,4 +42,11 @@ dotnet test StudentServices.sln
 ```
 
 Integration tests use the configured PostgreSQL database and roll back their users, students, and courses.
-Apply migrations separately before running tests.
+Apply migrations separately before running tests. Tests seed their own users; the development test accounts are not required.
+
+The shared test fixture obtains a real JWT from the anonymous login endpoint and sends it as a bearer token.
+Existing write/validation tests authenticate as admin. GET tests run for both admin and user, checking response data and missing records.
+`RoleAuthorizationIntegrationTests` checks every student/course endpoint for admin, user, and anonymous access, including database checks that denied writes have no effect.
+`AuthIntegrationTests` verifies login for both roles, invalid credentials, and rejection of tampered, expired, or otherwise invalid JWTs.
+
+Run just the integration suite with `dotnet test StudentServices.Api.IntegrationTests`.

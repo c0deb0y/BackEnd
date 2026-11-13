@@ -9,8 +9,11 @@ namespace StudentServices.Api.IntegrationTests;
 public sealed class CoursesIntegrationTests : IntegrationTestBase
 {
     [TestMethod]
-    public async Task GetAll_ReturnsDatabaseCoursesInNameOrder()
+    [DataRow(Roles.Admin)]
+    [DataRow(Roles.User)]
+    public async Task GetAll_ReturnsDatabaseCoursesInNameOrder(string role)
     {
+        await SignInAsync(role);
         var second = await SeedCourseAsync("Zoology");
         var first = await SeedCourseAsync("Algorithms");
 
@@ -26,8 +29,11 @@ public sealed class CoursesIntegrationTests : IntegrationTestBase
     }
 
     [TestMethod]
-    public async Task GetById_ReturnsCourseFromDatabase()
+    [DataRow(Roles.Admin)]
+    [DataRow(Roles.User)]
+    public async Task GetById_ReturnsCourseFromDatabase(string role)
     {
+        await SignInAsync(role);
         var course = await SeedCourseAsync();
 
         var response = await Client.GetAsync($"/api/v1/courses/{course.Id}");
@@ -40,8 +46,11 @@ public sealed class CoursesIntegrationTests : IntegrationTestBase
     }
 
     [TestMethod]
-    public async Task GetById_WhenMissing_ReturnsNotFound()
+    [DataRow(Roles.Admin)]
+    [DataRow(Roles.User)]
+    public async Task GetById_WhenMissing_ReturnsNotFound(string role)
     {
+        await SignInAsync(role);
         var response = await Client.GetAsync($"/api/v1/courses/{Guid.NewGuid()}");
 
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);

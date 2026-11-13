@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using StudentServices.Api.Models;
@@ -45,14 +46,25 @@ public abstract class IntegrationTestBase
     {
         var username = $"{Database.DataPrefix}-{role}";
         const string password = "IntegrationTest!2026";
+        using var scope = _factory!.Services.CreateScope();
         await using var db = Database.CreateContext();
-        var user = new User { Username = username, Role = role };
-        user.PasswordHash = new PasswordHasher<User>().HashPassword(user, password);
-        db.Users.Add(user);
-        await db.SaveChangesAsync();
-        using var response = await Client.PostAsJsonAsync("/api/v1/auth/login", new { username, password });
+        var user = await db.Users.SingleOrDefaultAsync(user => user.Username == username);
+        if (user is null)
+        {
+            user = new User { Username = username, Role = role };
+            user.PasswordHash = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>().HashPassword(user, password);
+            db.Users.Add(user);
+            await db.SaveChangesAsync();
+        }
+        // Login must succeed without an existing bearer token, even when switching roles.
+        using var loginClient = _factory!.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var response = await loginClient.PostAsJsonAsync("/api/v1/auth/login", new { username, password });
         response.EnsureSuccessStatusCode();
-        var login = (await response.Content.ReadFromJsonAsync<LoginResponse>())!;
+        var login = await response.Content.ReadFromJsonAsync<LoginResponse>();
+        Assert.IsNotNull(login);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(login.AccessToken));
+        Assert.AreEqual(username, login.Username);
+        Assert.AreEqual(role, login.Role);
         Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
         return login;
     }
