@@ -1,9 +1,9 @@
-using StudentServices.Api.Models;
+using StudentServices.Api.Contracts.Responses;
 
 namespace StudentServices.Api.Services;
 
 public interface ICoursesService
 {
-    Task<Course[]> GetAllAsync(CancellationToken cancellationToken = default);
-    Task<Course?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<CourseResponse[]> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<CourseResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 }

@@ -1,7 +1,8 @@
-using System.Net;
 using System.Net.Http.Json;
+using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using StudentServices.Api.Contracts.Responses;
 using StudentServices.Api.Models;
 
 namespace StudentServices.Api.IntegrationTests;
@@ -19,7 +20,7 @@ public sealed class StudentsIntegrationTests : IntegrationTestBase
         var response = await Client.PostAsJsonAsync("/api/v1/students", CreateRequest(first.Id, second.Id, first.Id));
 
         Assert.AreEqual(HttpStatusCode.Created, response.StatusCode);
-        var student = await response.Content.ReadFromJsonAsync<Student>();
+        var student = await response.Content.ReadFromJsonAsync<StudentResponse>();
         Assert.IsNotNull(student);
         Assert.AreNotEqual(Guid.Empty, student.Id);
         Assert.AreEqual(Database.DataPrefix, student.FirstName);
@@ -35,7 +36,7 @@ public sealed class StudentsIntegrationTests : IntegrationTestBase
         var saved = await db.Students.AsNoTracking().Include(value => value.Courses).SingleAsync(value => value.Id == student.Id);
         Assert.AreEqual(student.FirstName, saved.FirstName);
         Assert.HasCount(2, saved.Courses);
-        var fetched = await Client.GetFromJsonAsync<Student>(response.Headers.Location);
+        var fetched = await Client.GetFromJsonAsync<StudentResponse>(response.Headers.Location);
         Assert.IsNotNull(fetched);
         Assert.AreEqual(student.Id, fetched.Id);
         Assert.HasCount(2, fetched.Courses);
@@ -47,7 +48,7 @@ public sealed class StudentsIntegrationTests : IntegrationTestBase
         var response = await Client.PostAsJsonAsync("/api/v1/students", CreateRequest());
 
         Assert.AreEqual(HttpStatusCode.Created, response.StatusCode);
-        var student = await response.Content.ReadFromJsonAsync<Student>();
+        var student = await response.Content.ReadFromJsonAsync<StudentResponse>();
         Assert.IsNotNull(student);
         Assert.IsEmpty(student.Courses);
         await using var db = Database.CreateContext();
@@ -103,7 +104,7 @@ public sealed class StudentsIntegrationTests : IntegrationTestBase
         var first = await SeedStudentAsync(course);
         var second = await SeedStudentAsync(course);
 
-        var students = await Client.GetFromJsonAsync<Student[]>("/api/v1/students");
+        var students = await Client.GetFromJsonAsync<StudentResponse[]>("/api/v1/students");
 
         Assert.IsNotNull(students);
         foreach (var expected in new[] { first, second })
@@ -126,7 +127,7 @@ public sealed class StudentsIntegrationTests : IntegrationTestBase
         using var response = await Client.GetAsync($"/api/v1/students/{student.Id}");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        var returned = await response.Content.ReadFromJsonAsync<Student>();
+        var returned = await response.Content.ReadFromJsonAsync<StudentResponse>();
         Assert.IsNotNull(returned);
         Assert.AreEqual(student.Id, returned.Id);
         Assert.AreEqual(student.FirstName, returned.FirstName);
@@ -160,7 +161,7 @@ public sealed class StudentsIntegrationTests : IntegrationTestBase
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
         Assert.AreEqual(HttpStatusCode.OK, repeated.StatusCode);
-        var updated = await repeated.Content.ReadFromJsonAsync<Student>();
+        var updated = await repeated.Content.ReadFromJsonAsync<StudentResponse>();
         Assert.IsNotNull(updated);
         Assert.AreEqual(course.Id, updated.Courses.Single().Id);
         await using var db = Database.CreateContext();

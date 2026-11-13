@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using StudentServices.Api.Contracts.Responses;
 using StudentServices.Api.Controllers;
-using StudentServices.Api.Models;
 using StudentServices.Api.Services;
 
 namespace StudentServices.Api.Tests;
@@ -25,7 +25,7 @@ public sealed class CoursesControllerTests
     [DataRow(true)]
     public async Task GetAll_ReturnsOkWithCourses(bool hasCourses)
     {
-        Course[] courses = hasCourses ? [new Course { Id = Guid.NewGuid(), Name = "Algorithms" }] : [];
+        CourseResponse[] courses = hasCourses ? [new CourseResponse { Id = Guid.NewGuid(), Name = "Algorithms" }] : [];
         _service.Setup(service => service.GetAllAsync(_cancellation.Token)).ReturnsAsync(courses);
         var controller = new CoursesController(_service.Object);
 
@@ -40,7 +40,7 @@ public sealed class CoursesControllerTests
     [TestMethod]
     public async Task GetById_WhenFound_ReturnsOkWithCourse()
     {
-        var course = new Course { Id = Guid.NewGuid(), Name = "Algorithms" };
+        var course = new CourseResponse { Id = Guid.NewGuid(), Name = "Algorithms" };
         _service.Setup(service => service.GetByIdAsync(course.Id, _cancellation.Token)).ReturnsAsync(course);
         var controller = new CoursesController(_service.Object);
 
@@ -55,7 +55,7 @@ public sealed class CoursesControllerTests
     public async Task GetById_WhenMissing_ReturnsNotFound()
     {
         var id = Guid.NewGuid();
-        _service.Setup(service => service.GetByIdAsync(id, _cancellation.Token)).ReturnsAsync((Course?)null);
+        _service.Setup(service => service.GetByIdAsync(id, _cancellation.Token)).ReturnsAsync((CourseResponse?)null);
         var controller = new CoursesController(_service.Object);
 
         var response = await controller.GetById(id, _cancellation.Token);

@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using StudentServices.Api.Contracts.Requests;
+using StudentServices.Api.Contracts.Responses;
 using StudentServices.Api.Models;
 using StudentServices.Api.Services;
 

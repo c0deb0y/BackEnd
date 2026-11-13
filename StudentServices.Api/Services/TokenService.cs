@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using StudentServices.Api.Contracts.Responses;
 using StudentServices.Api.Models;
 
 namespace StudentServices.Api.Services;

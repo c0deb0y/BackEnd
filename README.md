@@ -38,8 +38,17 @@ Do not reuse the test accounts in production. Optional settings: `Jwt:Issuer`, `
 ## AutoMapper
 
 AutoMapper 17 is installed in the API and registered with dependency injection.
-Inject `AutoMapper.IMapper` into services or controllers. Mapping profiles (`AutoMapper.Profile`)
-in the API assembly are discovered automatically.
+Request DTOs live in `StudentServices.Api/Contracts/Requests`; response DTOs live in
+`StudentServices.Api/Contracts/Responses`. Database entities remain in `Models`.
+Controllers accept request DTOs and return response DTOs. `StudentsService` and `CoursesService`
+inject `AutoMapper.IMapper` and perform the conversions, preserving the existing JSON contract.
+
+`StudentMappingProfile` demonstrates `CreateStudentRequest` → `Student` (including trimming),
+and `Student` → `StudentResponse`. `CourseMappingProfile` maps `Course` → `CourseResponse`,
+including nested courses in student responses. Request mappings ignore database IDs and navigation
+properties; course lookup, validation, and relationship assignment remain explicit in the services.
+Profiles in the API assembly are discovered automatically. Login request/response contracts are also
+separate from entities; token creation stays in `TokenService`.
 
 For classroom teaching and coursework, a free Community license is available:
 [official licensing FAQ](https://luckypennysoftware.com/faq).

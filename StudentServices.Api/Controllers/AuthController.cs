@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using StudentServices.Api.Contracts.Requests;
+using StudentServices.Api.Contracts.Responses;
 using StudentServices.Api.Data;
 using StudentServices.Api.Models;
 using StudentServices.Api.Services;

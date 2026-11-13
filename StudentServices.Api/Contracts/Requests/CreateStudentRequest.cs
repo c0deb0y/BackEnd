@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace StudentServices.Api.Models;
+namespace StudentServices.Api.Contracts.Requests;
 
 public sealed class CreateStudentRequest
 {

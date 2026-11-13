@@ -1,5 +1,6 @@
-using System.Net;
 using System.Net.Http.Json;
+using System.Net;
+using StudentServices.Api.Contracts.Responses;
 using StudentServices.Api.Models;
 
 namespace StudentServices.Api.IntegrationTests;
@@ -20,7 +21,7 @@ public sealed class CoursesIntegrationTests : IntegrationTestBase
         var response = await Client.GetAsync("/api/v1/courses");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        var courses = await response.Content.ReadFromJsonAsync<Course[]>();
+        var courses = await response.Content.ReadFromJsonAsync<CourseResponse[]>();
         Assert.IsNotNull(courses);
         var seeded = courses.Where(course => course.Name.StartsWith(Database.DataPrefix)).ToArray();
         CollectionAssert.AreEqual(new[] { first.Id, second.Id }, seeded.Select(course => course.Id).ToArray());
@@ -39,7 +40,7 @@ public sealed class CoursesIntegrationTests : IntegrationTestBase
         var response = await Client.GetAsync($"/api/v1/courses/{course.Id}");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        var returned = await response.Content.ReadFromJsonAsync<Course>();
+        var returned = await response.Content.ReadFromJsonAsync<CourseResponse>();
         Assert.IsNotNull(returned);
         Assert.AreEqual(course.Id, returned.Id);
         Assert.AreEqual(course.Name, returned.Name);

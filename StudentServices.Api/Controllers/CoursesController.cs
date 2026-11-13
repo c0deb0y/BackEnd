@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using StudentServices.Api.Contracts.Responses;
 using StudentServices.Api.Models;
 using StudentServices.Api.Services;
 
@@ -11,14 +12,14 @@ public sealed class CoursesController(ICoursesService coursesService) : Controll
 {
     [Authorize(Roles = Roles.Admin + "," + Roles.User)]
     [HttpGet]
-    public async Task<ActionResult<Course[]>> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult<CourseResponse[]>> GetAll(CancellationToken cancellationToken)
     {
         return Ok(await coursesService.GetAllAsync(cancellationToken));
     }
 
     [Authorize(Roles = Roles.Admin + "," + Roles.User)]
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<Course>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<CourseResponse>> GetById(Guid id, CancellationToken cancellationToken)
     {
         var course = await coursesService.GetByIdAsync(id, cancellationToken);
         if (course is null)

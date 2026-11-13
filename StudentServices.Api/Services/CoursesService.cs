@@ -1,24 +1,27 @@
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using StudentServices.Api.Contracts.Responses;
 using StudentServices.Api.Data;
-using StudentServices.Api.Models;
 
 namespace StudentServices.Api.Services;
 
-public sealed class CoursesService(StudentDbContext dbContext) : ICoursesService
+public sealed class CoursesService(StudentDbContext dbContext, IMapper mapper) : ICoursesService
 {
-    public Task<Course[]> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<CourseResponse[]> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return dbContext.Courses
+        var courses = await dbContext.Courses
             .AsNoTracking()
             .OrderBy(course => course.Name)
             .ThenBy(course => course.Id)
             .ToArrayAsync(cancellationToken);
+        return mapper.Map<CourseResponse[]>(courses);
     }
 
-    public Task<Course?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<CourseResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return dbContext.Courses
+        var course = await dbContext.Courses
             .AsNoTracking()
             .SingleOrDefaultAsync(course => course.Id == id, cancellationToken);
+        return course is null ? null : mapper.Map<CourseResponse>(course);
     }
 }

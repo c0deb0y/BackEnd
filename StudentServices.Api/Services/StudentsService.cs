@@ -1,30 +1,35 @@
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using StudentServices.Api.Contracts.Requests;
+using StudentServices.Api.Contracts.Responses;
 using StudentServices.Api.Data;
 using StudentServices.Api.Models;
 
 namespace StudentServices.Api.Services;
 
-public sealed class StudentsService(StudentDbContext dbContext) : IStudentsService
+public sealed class StudentsService(StudentDbContext dbContext, IMapper mapper) : IStudentsService
 {
-    public Task<Student[]> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<StudentResponse[]> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return dbContext.Students
+        var students = await dbContext.Students
             .AsNoTracking()
             .Include(student => student.Courses.OrderBy(course => course.Name).ThenBy(course => course.Id))
             .OrderBy(student => student.LastName)
             .ThenBy(student => student.FirstName)
             .ToArrayAsync(cancellationToken);
+        return mapper.Map<StudentResponse[]>(students);
     }
 
-    public Task<Student?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<StudentResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return dbContext.Students
+        var student = await dbContext.Students
             .AsNoTracking()
             .Include(student => student.Courses.OrderBy(course => course.Name).ThenBy(course => course.Id))
             .SingleOrDefaultAsync(student => student.Id == id, cancellationToken);
+        return student is null ? null : mapper.Map<StudentResponse>(student);
     }
 
-    public async Task<Student?> AddAsync(CreateStudentRequest request, CancellationToken cancellationToken = default)
+    public async Task<StudentResponse?> AddAsync(CreateStudentRequest request, CancellationToken cancellationToken = default)
     {
         var courseIds = request.CourseIds.Distinct().ToArray();
         var courses = await dbContext.Courses
@@ -37,21 +42,15 @@ public sealed class StudentsService(StudentDbContext dbContext) : IStudentsServi
             return null;
         }
 
-        var student = new Student
-        {
-            FirstName = request.FirstName.Trim(),
-            LastName = request.LastName.Trim(),
-            Department = request.Department.Trim(),
-            DateOfBirth = request.DateOfBirth!.Value,
-            Courses = courses
-        };
+        var student = mapper.Map<Student>(request);
+        student.Courses = courses;
 
         dbContext.Students.Add(student);
         await dbContext.SaveChangesAsync(cancellationToken);
-        return student;
+        return mapper.Map<StudentResponse>(student);
     }
 
-    public async Task<Student?> SubscribeAsync(Guid studentId, Guid courseId, CancellationToken cancellationToken = default)
+    public async Task<StudentResponse?> SubscribeAsync(Guid studentId, Guid courseId, CancellationToken cancellationToken = default)
     {
         var student = await dbContext.Students
             .Include(student => student.Courses.OrderBy(course => course.Name).ThenBy(course => course.Id))
@@ -74,6 +73,6 @@ public sealed class StudentsService(StudentDbContext dbContext) : IStudentsServi
         }
 
         student.Courses = student.Courses.OrderBy(course => course.Name).ThenBy(course => course.Id).ToList();
-        return student;
+        return mapper.Map<StudentResponse>(student);
     }
 }
