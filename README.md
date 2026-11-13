@@ -35,6 +35,18 @@ Development uses a random signing key per process unless configured explicitly, 
 Outside Development, set a secret `Jwt:SigningKey` (environment variable `Jwt__SigningKey`) with at least 32 UTF-8 bytes.
 Do not reuse the test accounts in production. Optional settings: `Jwt:Issuer`, `Jwt:Audience`, and `Jwt:LifetimeMinutes` (1–1440).
 
+## AutoMapper
+
+AutoMapper 17 is installed in the API and registered with dependency injection.
+Inject `AutoMapper.IMapper` into services or controllers. Mapping profiles (`AutoMapper.Profile`)
+in the API assembly are discovered automatically.
+
+For classroom teaching and coursework, a free Community license is available:
+[official licensing FAQ](https://luckypennysoftware.com/faq).
+Development and test environments do not require a license key.
+If you have a Community or commercial key, supply it through `AutoMapper:LicenseKey`
+(environment variable `AutoMapper__LicenseKey`) or AutoMapper's standard `AUTOMAPPER_LICENSE_KEY` variable.
+
 ## Checks
 
 ```sh

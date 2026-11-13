@@ -41,6 +41,11 @@ builder.Services.AddAuthorization(options => options.FallbackPolicy = new Author
     .RequireAuthenticatedUser().RequireRole(Roles.Admin).Build());
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<TokenService>();
+builder.Services.AddAutoMapper(options =>
+{
+    var licenseKey = builder.Configuration["AutoMapper:LicenseKey"];
+    if (!string.IsNullOrWhiteSpace(licenseKey)) options.LicenseKey = licenseKey;
+}, typeof(Program).Assembly);
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddDbContext<StudentDbContext>(options =>
