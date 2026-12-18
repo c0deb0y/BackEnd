@@ -6,6 +6,8 @@ using StudentServices.Api.Services;
 
 namespace StudentServices.Api.Controllers;
 
+//Another stupid comment
+
 [ApiController]
 [Route("api/v1/courses")]
 public sealed class CoursesController(ICoursesService coursesService) : ControllerBase
